@@ -31,6 +31,7 @@ return {calc:(n,o)=>{calcs[n]=o},draw,data};})();
 .u32-hd{background:var(--u-dark);color:#fff;padding:14px 18px;border-bottom:4px solid var(--u-red)}
 .u32-hd h1{margin:0;font-size:clamp(20px,2.6vw,28px);line-height:1.1;font-weight:700;letter-spacing:-.01em}
 .u32-hd p{margin:4px 0 0;font-size:14px;color:#d6e2e4}
+.u32-hd .clima{color:#fff;font-size:13px}
 .u32-lede{font-size:17px;margin:14px 0 12px}
 .u32-lede b{color:var(--u-red)}
 .u32-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-bottom:14px}
@@ -77,6 +78,7 @@ return {calc:(n,o)=>{calcs[n]=o},draw,data};})();
     <h1>Dashboard Hh e custos · Previsto x Real · Parada 2027 Unidade 32</h1>
     <p>Torres e Vasos U-32 · Fases de antecipação, mobilização/planejamento e pré-parada · Rev. 00</p>
     <p><a href="controle-fabricacao.html">Controle de Fabricação U-32+ →</a></p>
+    <p id="clima" class="clima"></p>
   </header>
 
   <p class="u32-lede" id="resumo">O realizado supera o previsto em <b data-draw="ldif" data-source="totais" data-field="val_dif" data-row="0" >—</b>, <span data-draw="lpct" data-source="totais" data-field="pct" data-row="0" >—</span> acima do valor previsto, com <span data-draw="lhh" data-source="totais" data-field="hh_dif" data-row="0" >—</span> Hh a mais.</p>
@@ -276,4 +278,20 @@ return {calc:(n,o)=>{calcs[n]=o},draw,data};})();
 }
 </script>
 
+<script>
+// Data de hoje e clima do dia em Mataripe (São Francisco do Conde, BA), calculados no navegador de quem abre a página
+(function(){
+  const el = document.getElementById('clima'); if (!el) return;
+  const dt = new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'});
+  el.textContent = `Hoje: ${dt}`;
+  const WC = {0:['☀️','céu limpo'],1:['🌤️','poucas nuvens'],2:['⛅','parcialmente nublado'],3:['☁️','nublado'],45:['🌫️','neblina'],48:['🌫️','neblina'],
+    51:['🌦️','garoa fraca'],53:['🌦️','garoa'],55:['🌦️','garoa forte'],56:['🌦️','garoa'],57:['🌦️','garoa'],61:['🌧️','chuva fraca'],63:['🌧️','chuva'],65:['🌧️','chuva forte'],
+    66:['🌧️','chuva'],67:['🌧️','chuva forte'],80:['🌦️','pancadas de chuva'],81:['🌧️','pancadas de chuva'],82:['⛈️','pancadas fortes'],95:['⛈️','trovoadas'],96:['⛈️','trovoadas'],99:['⛈️','trovoadas']};
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=-12.71&longitude=-38.57&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FBahia&forecast_days=1';
+  fetch(url).then(r => r.ok ? r.json() : Promise.reject()).then(w => {
+    const c = w.current, d = w.daily, [ic, tx] = WC[c.weather_code] || ['🌡️',''];
+    el.textContent = `Hoje: ${dt} · Mataripe ${ic} ${Math.round(c.temperature_2m)}°C, ${tx} · mín ${Math.round(d.temperature_2m_min[0])}° / máx ${Math.round(d.temperature_2m_max[0])}° · chuva ${d.precipitation_probability_max[0] ?? 0}%`;
+  }).catch(() => {});
+})();
+</script>
 </body></html>
