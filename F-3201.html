@@ -112,9 +112,10 @@ ul{margin:0;padding-left:20px;font-size:14px}li{margin:4px 0}
 
 <div class="two">
 <section>
-  <h2>Bocais</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Ø</th><th>Serviço</th><th>Posição</th></tr></thead><tbody id="noz"></tbody></table></div>
-  <p class="note">Flanges 150# RF (ANSI B16.5). Posição axial medida a partir da LT norte (lado dos bocais 1A/1B).</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Bocais</h2><button id="clr" hidden>Desmarcar bocal</button></div>
+  <p class="note" style="margin:0 0 8px">Toque num bocal para localizá-lo no modelo; toque de novo para desmarcar.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Ø</th><th>Serviço</th><th>Classe</th><th>Material</th><th>Posição</th></tr></thead><tbody id="noz"></tbody></table></div>
+  <p class="note">Todos os flanges são 150# (ANSI B16.5), face RF com ranhuras concêntricas (MSS-SP6); estojos SA-193 B7 e porcas SA-194 2H. Materiais conforme 32-F-00039 rev. P, 32-F-00040 rev. J, 32-F-00041 e 32-F-00507. Bocal 3 em 8" SCH100 conforme rev. H (o 00507 original traz 4"). Serviço com H₂S: TTAT e dureza máx. 200 HB. Posição axial medida a partir da LT norte (lado dos bocais 1A/1B).</p>
 </section>
 <section>
   <h2>Dados de projeto</h2>
@@ -124,6 +125,7 @@ ul{margin:0;padding-left:20px;font-size:14px}li{margin:4px 0}
     <dt>Temperatura</dt><dd>68 °C</dd>
     <dt>Tampos</dt><dd>Torisférico 2:1, esp. mín. 20,2 mm</dd>
     <dt>Bota</dt><dd>SA-516 Gr60 12,7 mm + 3,2 mm Monel; tampo semiesférico 9,4 mm</dd>
+    <dt>Materiais</dt><dd>Casco e tampos SA-516 Gr60; bota SA-265 (SA-516 Gr60 + 3,2 mm Monel SB-127); flanges SA-105; tubos SA-106 Gr B</dd>
     <dt>Corrosão</dt><dd>6 mm</dd>
     <dt>Fluido</dt><dd>Hidrocarbonetos + água, d = 0,669</dd>
     <dt>Inclinação</dt><dd>1:160, caindo para o sul (bocais na vertical)</dd>
@@ -149,8 +151,7 @@ ul{margin:0;padding-left:20px;font-size:14px}li{margin:4px 0}
   <p class="note" style="margin:0 0 16px">Gerados a partir das mesmas cotas do modelo 3D. Os bocais laterais e os internos têm posição estimada (veja a aba Modelo 3D).</p>
   <div class="files">
     <div class="file"><h3>F-3201.ifc <span class="note">· 1,5 MB</span></h3><p>Modelo BIM (IFC4). Abre no Navisworks, Revit, Tekla, BIMcollab Zoom ou no visualizador gratuito em ifcviewer.com.</p><a href="F-3201/F-3201.ifc" download>Baixar IFC</a></div>
-    <div class="file"><h3>F-3201.obj <span class="note">· 561 KB</span></h3><p>Malha 3D em milímetros. Abre no Visualizador 3D do Windows, Blender, SketchUp e na maioria dos programas 3D. Baixe junto o .mtl para manter as cores.</p><a href="F-3201/F-3201.obj" download>Baixar OBJ</a></div>
-    <div class="file"><h3>F-3201.mtl <span class="note">· 1 KB</span></h3><p>Cores das peças do arquivo OBJ. Salve na mesma pasta do .obj.</p><a href="F-3201/F-3201.mtl" download>Baixar MTL</a></div>
+    <div class="file"><h3>F-3201.obj <span class="note">· 561 KB</span></h3><p>Malha 3D em milímetros. Abre no Visualizador 3D do Windows, Blender, SketchUp e na maioria dos programas 3D.</p><a href="F-3201/F-3201.obj" download>Baixar OBJ</a></div>
   </div>
 </section>
 </main>
@@ -241,6 +242,28 @@ function build(m){
   tags = m.nozzles.map((n, i) => ({n, el: labels.children[i], p: new THREE.Vector3(...n.face).multiplyScalar(S)}));
   tags.push({el: labels.lastElementChild, p: new THREE.Vector3(-3.0, 3.2, 0.01)});
 
+const SPEC = {
+  '1A':'Flange WN SA-105 · pescoço chapa 16 mm SA-516 Gr60 · reforço SA-516 Gr60',
+  '1B':'Flange WN SA-105 · pescoço chapa 16 mm SA-516 Gr60 · reforço SA-516 Gr60',
+  '2':'Flange WN SA-105 · pescoço CH16 (material não legível) · reforço SA-516 Gr60',
+  '3':'Flange WN SA-105 · tubo SCH100 SA-106 Gr B · reforço SA-516 Gr60',
+  '4A':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B',
+  '4B':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B',
+  '4C':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B',
+  '4D':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B com camisa de Monel',
+  '5':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B',
+  '6':'Flange LWN SA-105 (pescoço longo SCH160)',
+  '7':'Flange LWN SA-105 (pescoço longo SCH160)',
+  '8':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B',
+  '9':'Flange LWN SA-105 (pescoço longo SCH160)',
+  '10':'Flange WN SA-105 · tubo XXS SA-106 Gr B · reforço SA-516 Gr60',
+  '11':'Flange WN e cego SA-105 · pescoço chapa 9,5 mm SA-516 Gr60 · reforço SA-516 Gr60',
+  '12':'Flange WN SA-105 · tubo SCH80 SA-106 Gr B com camisa de Monel · reforço SA-516 Gr60',
+  '13A':'Flange LWN SA-105 (pescoço longo SCH160)',
+  '13B':'Flange LWN SA-105 (pescoço longo SCH160)',
+  '14A':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B com camisa de Monel',
+  '14B':'Flange WN SA-105 · tubo SCH160 SA-106 Gr B com camisa de Monel'
+};
   const order = ['1A','1B','2','3','4A','4B','4C','4D','5','6','7','8','9','10','11','12','13A','13B','14A','14B'];
   const nz = [...m.nozzles].sort((a,b) => order.indexOf(a.tag) - order.indexOf(b.tag));
   const where = n => {
@@ -249,7 +272,7 @@ function build(m){
     return `${onBoot ? 'bota, ' : ''}${side}, X ${Math.round(n.face[0]).toLocaleString('pt-BR')}`;
   };
   const dn = v => v === 0.75 ? '¾"' : v === 1.5 ? '1½"' : v + '"';
-  el('noz').innerHTML = nz.map(n => `<tr data-t="${esc(n.tag)}"><td><b>${esc(n.tag)}</b></td><td>${dn(n.dn)}</td><td>${esc(n.service)}</td><td>${where(n)}</td></tr>`).join('');
+  el('noz').innerHTML = nz.map(n => `<tr tabindex="0" aria-selected="false" data-t="${esc(n.tag)}"><td><b>${esc(n.tag)}</b></td><td>${dn(n.dn)}</td><td>${esc(n.service)}</td><td style="white-space:nowrap">150# RF</td><td>${esc(SPEC[n.tag] || '—')}</td><td>${where(n)}</td></tr>`).join('');
 
   el('groups').innerHTML = GROUPS.map(g => {
     const c = m.parts.find(p => p.group === g)?.color || '#999';
@@ -291,8 +314,22 @@ el('o-xray').addEventListener('change', applyVis);
 el('o-tags').addEventListener('change', applyVis);
 el('groups').addEventListener('change', applyVis);
 
+let selTag = null;
+function clearSel(){
+  selTag = null;
+  document.querySelectorAll('#noz tr').forEach(r => { r.classList.remove('on'); r.setAttribute('aria-selected', 'false'); });
+  tags.forEach(x => x.el.classList.remove('dim'));
+  meshes.forEach(m => m.material.emissive.setHex(0));
+  el('clr').hidden = true;
+  info.textContent = 'Toque numa peça do modelo para ver o nome.';
+  const k = document.querySelector('#views button[aria-pressed=true]')?.id.slice(2) || 'iso';
+  setView(k);
+}
 function focusTag(t){
+  if (t === selTag){ clearSel(); return; }
   const n = tags.find(x => x.n && x.n.tag === t); if (!n) return;
+  selTag = t; el('clr').hidden = false;
+  document.querySelectorAll('#noz tr').forEach(r => r.setAttribute('aria-selected', r.dataset.t === t));
   document.querySelectorAll('#noz tr').forEach(r => r.classList.toggle('on', r.dataset.t === t));
   tags.forEach(x => x.el.classList.toggle('dim', !!x.n && x.n.tag !== t));
   const dir = camera.position.clone().sub(controls.target);
@@ -303,6 +340,8 @@ function focusTag(t){
   dirty = true;
 }
 el('noz').addEventListener('click', e => { const r = e.target.closest('tr'); if (r) focusTag(r.dataset.t); });
+el('noz').addEventListener('keydown', e => { const r = e.target.closest('tr'); if (r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); focusTag(r.dataset.t); } });
+el('clr').addEventListener('click', clearSel);
 
 const ray = new THREE.Raycaster(); let down = null;
 renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
@@ -313,7 +352,8 @@ renderer.domElement.addEventListener('pointerup', e => {
   const hit = ray.intersectObjects(meshes.filter(m => m.visible && m.material.opacity > 0.5), false)[0];
   meshes.forEach(m => m.material.emissive.setHex(0));
   if (hit){ hit.object.material.emissive.setHex(0x3a0a1c); info.innerHTML = `<b>${esc(hit.object.userData.name)}</b> · ${esc(hit.object.userData.group)}`; }
-  else { info.textContent = 'Toque numa peça do modelo para ver o nome.'; tags.forEach(x => x.el.classList.remove('dim')); document.querySelectorAll('#noz tr').forEach(r => r.classList.remove('on')); }
+  else if (selTag) clearSel();
+  else info.textContent = 'Toque numa peça do modelo para ver o nome.';
   dirty = true;
 });
 controls.addEventListener('change', () => dirty = true);
