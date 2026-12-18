@@ -127,12 +127,14 @@ footer{color:var(--mute);font-size:12px;padding:18px 0 28px}
 .dtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px;font-size:13px}
 .dtk div{border-bottom:1px solid #f0f0f0;padding:3px 0}.dtk span{display:block;color:var(--mute);font-size:11px}
 @media print{.fbar,nav.tabs{display:none}body{background:#fff}.scroll{max-height:none;overflow:visible}}
+.hd h1 .tg{display:inline-block;margin-left:10px;background:var(--red);color:#fff;font-size:.62em;padding:3px 10px;border-radius:4px;vertical-align:middle;letter-spacing:.4px}a.wx{margin-left:auto;display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(214,226,228,.35);border-radius:6px;padding:7px 12px;color:var(--soft);text-decoration:none;font-size:12px;max-width:330px}a.wx:hover{background:rgba(255,255,255,.15)}a.wx b{color:#fff;font-size:13px}a.wx .t{color:#fff;font-size:22px;font-weight:700;line-height:1.1}a.wx i{font-size:11px;opacity:.8}.hd a.wx+.meta{margin-left:0}@media(min-width:900px){.hd{flex-wrap:nowrap;align-items:center}.hd>div:first-child{flex:0 1 auto}a.wx{flex:0 0 310px}.hd .meta{flex:0 1 340px;min-width:220px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <div class="hd">
-    <div><h1>PLANILHA DE CONTROLE DO ESCOPO</h1><p>REFERÊNCIA: TA 27 Q1 BA A-5200</p><p>REVISÃO 02: 01/12/2026</p></div>
+    <div><h1>PLANILHA DE CONTROLE DO ESCOPO <span class="tg">TA27-Q1 BA-A5200</span></h1><p>REFERÊNCIA: TA 27 Q1 BA A-5200</p><p>REVISÃO 02: 01/12/2026</p></div>
+    <a class="wx" id="wx" href="https://www.climatempo.com.br/previsao-do-tempo/cidade/892/camacari-ba" target="_blank" rel="noopener" title="Abrir previsão no Climatempo"></a>
     <div class="meta" id="meta"></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Seções do painel" id="tabs"></nav>
@@ -692,7 +694,14 @@ function render(keepFocus){
 }
 $('#meta').innerHTML = `Base escopo: ${esc(DATA.par.fonteEsc)}<br>Base qualidade: ${esc(DATA.par.fonteFdt)}<br>Pasta Teams: 20 Escopo · 30 Cronograma · 50 Qualidade<br>Dados de ${fd(DATA.par.hoje)}`;
 $('#foot').innerHTML = `Painel gerado a partir da planilha de controle do escopo (Fator-J REV01, ${nf(DATA.esc.length)} serviços, ${nf(ATIVOS.length)} ativos) e da FDTP REV 00 (${DATA.fdt.length} folhas dos trocadores 52xx). Metodologia TFEL de preparação de parada. Atualizado em ${fd(DATA.par.hoje)}.`;
-render();
+/* quadro de tempo (Climatempo, lido na geração pelo clima.ps1) */
+const WX = {"data":"2026-12-18","resumo":"Dia de sol com algumas nuvens e névoa ao amanhecer. Noite com poucas nuvens.","min":"25","max":"33","smin":"30","smax":"38","chuva":"0.0mm","umin":"57%","umax":"93%","vento":"E - 13km/h","rajada":"E - 36km/h","sol":"05:03h às 17:55h","hora":"18/12 14:04"};
+(function(){ const W = WX, el = $('#wx'); if (!el) return;
+  if (!W){ el.innerHTML = '<b>☀️ Camaçari (BA)</b><span>Previsão indisponível na geração.</span><i>Clique para abrir o Climatempo</i>'; return; }
+  const ic = /chuv|pancad|trovo/i.test(W.resumo) ? '🌧️' : /nubl|encoberto/i.test(W.resumo) ? '☁️' : /nuve/i.test(W.resumo) ? '⛅' : '☀️';
+  const n = new Date(), hj = n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'), velho = W.data !== hj, dd = W.data.slice(8,10)+'/'+W.data.slice(5,7)+'/'+W.data.slice(0,4);
+  el.innerHTML = `<b>${ic} Camaçari (BA) · ${velho ? 'previsão de '+dd : 'hoje '+dd}</b><span class="t">${W.min}° / ${W.max}°</span><span>${esc(W.resumo)}</span><span>Sensação ${W.smin}° a ${W.smax}° · Chuva ${W.chuva} · Umidade ${W.umin} a ${W.umax}</span><span>Vento ${W.vento} · rajada ${W.rajada} · Sol ${W.sol}</span><i>Fonte: Climatempo · consultado ${W.hora}${velho ? ' · desatualizado, clique para ver hoje' : ''}</i>`;
+})();render();
 </script>
 </body>
 </html>
