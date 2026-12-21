@@ -82,6 +82,13 @@ ul{margin:0;padding-left:20px;font-size:14px}li{margin:4px 0}
 tr[data-e=rot] td:nth-child(3){text-decoration:line-through;color:var(--mut)}
 .gap li::marker{color:var(--acc)}
 .lead{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.crq{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.crq figure{margin:0;display:grid;gap:8px;align-content:start}
+.crq a{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.crq a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.crq img{display:block;width:100%;height:auto}
+.crq figcaption{font-size:14px;color:var(--mut)}
+.crq figcaption b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -227,6 +234,29 @@ tr[data-e=rot] td:nth-child(3){text-decoration:line-through;color:var(--mut)}
     <tr><td><b>Internos</b></td><td>Montagem do demister, distribuidor e quebra-vórtice</td><td>Projeto e fabricante; especificação do demister a confirmar</td><td>Todos os internos</td><td>Checklist de montagem</td></tr>
     <tr><td><b>Fechamento</b></td><td>Estojos limpos, inspecionados e lubrificados; material conforme projeto</td><td>Internos SA-193 B6 / SA-194 6; externos SA-193 B7 / SA-194 2H</td><td>Todas as ligações flangeadas</td><td>Checklist de fechamento</td></tr>
   </tbody></table></div>
+</section>
+
+<section>
+  <h2>Croquis de inspeção do PIT</h2>
+  <p class="lead">Reproduzidos do PIT_F-3201_REV03 (Integridade Acelen). Toque numa imagem para abri-la em tamanho real.</p>
+  <div class="crq">
+    <figure><a href="F-3201/pit/croqui-medicao-espessura.png" target="_blank" rel="noopener"><img src="F-3201/pit/croqui-medicao-espessura.png" width="1054" height="661" loading="lazy" alt="Croqui do PIT: vista do lado oeste do F-3201 com os pontos 1 a 8 de limpeza e medição de espessura no casco, tampos e bota"></a>
+      <figcaption><b>Medição de espessura (US-ME)</b> · Pontos 1 a 8 a limpar e medir, vista do lado oeste: bota (1, 7, 8), costado (2, 3, 4) e tampos (5, 6). Itens 10 e 11 do escopo.</figcaption></figure>
+    <figure><a href="F-3201/pit/croqui-pm-ectr.png" target="_blank" rel="noopener"><img src="F-3201/pit/croqui-pm-ectr.png" width="409" height="189" loading="lazy" alt="Croqui do PIT: juntas soldadas circunferenciais C1 a C7 e longitudinais L1 a L4, soldas S1 a S4 dos tampos e bocais 2, 4A, 5, 6, 9, 10, 11 e 13A marcados para PM ou ECTR"></a>
+      <figcaption><b>PM ou ECTR</b> · 100 % das juntas circunferenciais (C1 a C7) e longitudinais (L1 a L4), soldas S1 a S4 e conexões marcadas (2, 4A, 5, 6, 9, 10, 11 e 13A), mais as juntas da bota. LP onde PM ou ECTR não for possível. Itens 12, 13 e 15.</figcaption></figure>
+    <figure><a href="F-3201/pit/croqui-us-fiph.png" target="_blank" rel="noopener"><img src="F-3201/pit/croqui-us-fiph.png" width="498" height="418" loading="lazy" alt="Croqui do PIT: vistas norte e superior do F-3201 com as áreas 1 a 7 para ultrassom FIPH"></a>
+      <figcaption><b>Ultrassom FIPH</b> · Áreas 1 a 7 nas soldas do casco (vista norte e vista superior). Itens 16 e 17.</figcaption></figure>
+  </div>
+  <div class="scroll" style="margin-top:12px"><table class="stack plain"><thead><tr><th>Área FIPH</th><th>Dimensão (mm)</th></tr></thead><tbody>
+    <tr><td><b>1</b></td><td>1300 × 1200</td></tr>
+    <tr><td><b>2</b></td><td>1500 × 1300</td></tr>
+    <tr><td><b>3</b></td><td>1400 × 1300</td></tr>
+    <tr><td><b>4</b></td><td>1300 × 1400</td></tr>
+    <tr><td><b>5</b></td><td>1200 × 1400</td></tr>
+    <tr><td><b>6</b></td><td>1400 × 1300</td></tr>
+    <tr><td><b>7</b></td><td>1500 × 1000</td></tr>
+  </tbody></table></div>
+  <p class="note" style="margin:8px 0 0">Soma das áreas FIPH: cerca de 12,2 m² a escovar e ensaiar. Os croquis não trazem a lista de pontos de ME com cotas; a posição exata é a do desenho.</p>
 </section>
 
 <div class="two">
